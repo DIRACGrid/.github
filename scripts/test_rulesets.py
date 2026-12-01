@@ -9,6 +9,7 @@ ACTORS = {
     "renovate": {"actor_type": "Integration", "actor_id": 2740},
     "dirac-release-manager": {"actor_type": "Team", "actor_id": 52350},
     "github-actions": {"actor_type": "Integration", "actor_id": 15368},
+    "repository-admin": {"actor_type": "RepositoryRole", "actor_id": 5},
 }
 
 
@@ -80,6 +81,21 @@ class RulesetsTest(unittest.TestCase):
         )
         self.assertFalse(pull_request["parameters"]["require_code_owner_review"])
         self.assertNotIn("required-checks", render({}, "main"))
+
+    def test_admins_bypass_required_checks_in_pull_requests_only(self):
+        # Security advisory PRs come from a private fork where Actions does not run.
+        wanted = render({"required_checks": ["pre-commit"]}, "main")
+        self.assertEqual(
+            wanted["required-checks"]["bypass_actors"],
+            [
+                {
+                    "actor_type": "RepositoryRole",
+                    "actor_id": 5,
+                    "bypass_mode": "pull_request",
+                }
+            ],
+        )
+        self.assertEqual(wanted["branches"]["bypass_actors"], [])
 
     def test_equivalent_live_ruleset_is_not_drift(self):
         wanted = render({}, "main")["branches"]

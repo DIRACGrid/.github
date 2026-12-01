@@ -78,10 +78,14 @@ def render(params: dict, default_branch: str, actors: dict) -> dict[str, dict]:
         ]
         rulesets.append(required)
 
+    # A template names an actor, or gives {"actor": name, "bypass_mode": mode}
+    # for a mode other than "always" ("pull_request": only when merging a PR).
     for ruleset in rulesets:
         ruleset["bypass_actors"] = [
-            {**actors[name], "bypass_mode": "always"}
-            for name in ruleset["bypass_actors"]
+            {**actors[entry], "bypass_mode": "always"}
+            if isinstance(entry, str)
+            else {**actors[entry["actor"]], "bypass_mode": entry["bypass_mode"]}
+            for entry in ruleset["bypass_actors"]
         ]
     return {r["name"]: r for r in rulesets}
 

@@ -13,5 +13,7 @@
       }
     }
   ],
-  "bypass_actors": []
+  "bypass_actors": [
+    {"actor": "repository-admin", "bypass_mode": "pull_request"}
+  ]
 }
