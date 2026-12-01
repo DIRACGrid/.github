@@ -26,6 +26,12 @@ dirac-release-manager = { actor_type = "Team", actor_id = 52350 }
 # The GitHub Actions app. Required checks are pinned to it, so a status with the
 # same name posted by anything else (a token, another app) does not count.
 github-actions = { actor_type = "Integration", actor_id = 15368 }
+# The built-in admin role of each repository: bypasses `required-checks`, in pull
+# requests only. A security advisory's pull requests come from a temporary private
+# fork where GitHub Actions does not run, so their required checks never report.
+# The admin merges them with "Merge without waiting for requirements"; the bypass
+# is logged in the ruleset's insights. Pushes to the protected branches stay blocked.
+repository-admin = { actor_type = "RepositoryRole", actor_id = 5 }
 
 [repos.".github"]
 required_checks = ["pre-commit"]
