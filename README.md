@@ -9,7 +9,7 @@ Organization-level GitHub configuration for [DIRACGrid](https://github.com/DIRAC
 | `renovate-config.json` | The shared [Renovate](https://docs.renovatebot.com/) preset extended by the DIRACGrid repositories: digest-pinned GitHub Actions, grouped updates, a 7-day release-age cooldown, lock file maintenance, and no CI interpreter bumps |
 | `rulesets/`, `scripts/rulesets.py` | The branch and tag rulesets every repository should have, and the script that compares them with GitHub or applies them |
 | `profile/` | The organization profile shown on https://github.com/DIRACGrid |
-| `.github/workflows/` | Workflows of this repository: pre-commit, Renovate config validation, and PR review reminders for the diracx repositories |
+| `.github/workflows/` | Workflows of this repository: pre-commit, Renovate config validation, PR review reminders for the diracx repositories, and the weekly [drift check](#drift-check) |
 | `CONTRIBUTING.md`, `SECURITY.md` | Default community health files inherited by repositories without their own |
 
 ## Adopting the Renovate preset
@@ -49,6 +49,12 @@ scripts/rulesets.py apply --repo diracx --yes    # create or update the rulesets
 `diff` only reads and exits with 1 when something differs. `apply` needs admin rights on the repository; add `--prune` to also delete rulesets that are not in the template. Both need the `gh` CLI. The `fork-only` ruleset can only be applied where the Renovate app is installed.
 
 To change the rules, edit the template or `repos.toml` in a pull request, then run `apply` once it is merged. Organization-level rulesets would replace this script, but they need a paid GitHub plan.
+
+## Drift check
+
+Nothing applies the rulesets automatically, so GitHub can drift from them: an `apply` that was forgotten after a merge, or a change made by hand on GitHub. The `Configuration drift` workflow compares the two every Monday. When they differ it opens an issue named `Configuration drift`, or updates it, and it closes the issue once they agree again.
+
+The workflow has no secret: it uses its own token, which only sees what is public. It does not see the bypass lists of the rulesets: an admin of the repositories runs `scripts/rulesets.py diff` to compare those too.
 
 ## More information
 
