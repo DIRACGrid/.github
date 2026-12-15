@@ -42,17 +42,20 @@ tags = false
 required_checks = ["build (secret-generation)"]
 
 [repos.DB12]
-required_checks = ["pre-commit"]
+required_checks = ["ci-ok"]
 
 [repos.DIRAC]
-# basic-ok needs the lint and unit-test jobs of `Basic tests`.
-required_checks = ["basic-ok"]
+# One summary name from each of the three CI workflows: basic-ok needs the
+# lint and unit-test jobs of `Basic tests`; integration-ok and pilotwrapper-ok
+# always report (the docs-only skip of integration.yml moved from
+# workflow-level `paths-ignore` to a job condition fed by a `changes` job).
+required_checks = ["basic-ok", "integration-ok", "pilotwrapper-ok"]
 # CODEOWNERS names two people for `*`: requiring them would block every other reviewer.
 code_owners = false
 protected = ["integration", "rel-v*r*"]
 
 [repos.diraccfg]
-required_checks = ["pre-commit"]
+required_checks = ["ci-ok"]
 
 [repos."diracgrid.org"]
 tags = false
