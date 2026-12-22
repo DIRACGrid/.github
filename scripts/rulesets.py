@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Compare or apply the DIRACGrid repository rulesets defined in ``rulesets/``.
 
-    scripts/rulesets.py                      # diff every repository (read-only)
+    scripts/rulesets.py                      # diff every repository (read-only), and
+                                             # list those missing from repos.toml
     scripts/rulesets.py diff --repo diracx
     scripts/rulesets.py apply --repo diracx --yes [--prune]
 
@@ -154,6 +155,22 @@ def live_rulesets(org: str, repo: str) -> dict[str, dict]:
     return {r["name"]: gh(f"repos/{org}/{repo}/rulesets/{r['id']}") for r in listed}
 
 
+def public_repos(org: str) -> list[dict]:
+    """Return the public repositories: rulesets on private ones need a paid plan."""
+    repos: list[dict] = []
+    page = 1
+    while batch := gh(f"orgs/{org}/repos?type=public&per_page=100&page={page}"):
+        repos += batch
+        page += 1
+    return repos
+
+
+def not_covered(listed: list[dict], repos: dict) -> list[str]:
+    """Return the active repositories that repos.toml does not mention."""
+    active = {r["name"] for r in listed if not r["archived"]}
+    return sorted(active - set(repos), key=str.lower)
+
+
 def diff_repo(org: str, repo: str, params: dict, actors: dict) -> list[str]:
     default_branch = gh(f"repos/{org}/{repo}")["default_branch"]
     wanted = render(params, default_branch, actors)
@@ -234,6 +251,10 @@ def main() -> int:
         print(f"{repo}: ok" if not lines else f"{repo}:")
         for line in lines:
             print(f"  {line}")
+    if not args.repo:
+        for repo in not_covered(public_repos(org), repos):
+            drift = True
+            print(f"{repo}: not in rulesets/repos.toml, so it has no rulesets")
     if HIDDEN_BYPASS:
         print(
             f"Bypass lists not compared in {len(HIDDEN_BYPASS)} repositories: "

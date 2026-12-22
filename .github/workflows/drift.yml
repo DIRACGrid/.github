@@ -1,6 +1,8 @@
 name: Configuration drift
 
-# Compares the rulesets on GitHub with the files of this repository, once a week.
+# Compares the rulesets on GitHub with the files of this repository, once a week
+# and when the files change on main, as a reminder to apply them. It also reports
+# the public repositories that are missing from rulesets/repos.toml.
 # When they differ, it opens the "Configuration drift" issue, or updates it;
 # it closes the issue once they agree again.
 #
@@ -11,6 +13,11 @@ name: Configuration drift
 on:
   schedule:
     - cron: "0 6 * * 1"
+  push:
+    branches:
+      - main
+    paths:
+      - "rulesets/**"
   workflow_dispatch:
 
 concurrency:
@@ -51,8 +58,9 @@ jobs:
           {
             echo "The rulesets on GitHub and the files of this repository differ."
             echo "Either apply the files (see the README), or change them in a pull request."
+            echo "To close this issue without waiting for Monday, run the workflow again once it is done."
             section scripts/rulesets.py diff
-            printf '\nFrom the [weekly check](%s). ' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            printf '\nFrom the [drift check](%s). ' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "It does not see the bypass lists: an admin runs \`scripts/rulesets.py diff\` for those."
           } > report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"

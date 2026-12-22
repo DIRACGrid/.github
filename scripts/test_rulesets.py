@@ -2,7 +2,7 @@
 
 import unittest
 
-from rulesets import compare, normalize
+from rulesets import compare, normalize, not_covered
 from rulesets import render as _render
 
 ACTORS = {
@@ -125,6 +125,14 @@ class RulesetsTest(unittest.TestCase):
         wanted = render({}, "main")["fork-only"]
         live = norm({**wanted, "bypass_actors": []}) | {"bypass_actors": None}
         self.assertEqual(compare(live, norm(wanted)), [])
+
+    def test_new_repository_is_reported_unless_archived(self):
+        listed = [
+            {"name": "diracx", "archived": False},
+            {"name": "new", "archived": False},
+            {"name": "old", "archived": True},
+        ]
+        self.assertEqual(not_covered(listed, {"diracx": {}}), ["new"])
 
 
 if __name__ == "__main__":

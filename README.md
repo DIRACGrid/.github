@@ -52,7 +52,7 @@ To change the rules, edit the template or `repos.toml` in a pull request, then r
 
 ## Drift check
 
-Nothing applies the rulesets automatically, so GitHub can drift from them: an `apply` that was forgotten after a merge, or a change made by hand on GitHub. The `Configuration drift` workflow compares the two every Monday. When they differ it opens an issue named `Configuration drift`, or updates it, and it closes the issue once they agree again.
+Nothing applies the rulesets automatically, so GitHub can drift from them: an `apply` that was forgotten after a merge, or a change made by hand on GitHub. The `Configuration drift` workflow compares the two every Monday, and when a change to `rulesets/` is merged. It also reports a public repository that is missing from `repos.toml`, such as a new one: it has no rulesets until it is added there and `apply` is run. When they differ it opens an issue named `Configuration drift`, or updates it, and it closes the issue once they agree again.
 
 The workflow has no secret: it uses its own token, which only sees what is public. It does not see the bypass lists of the rulesets: an admin of the repositories runs `scripts/rulesets.py diff` to compare those too.
 
